@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Skillz Loyalty Admin Portal</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #222; min-height: 100vh; display: flex; font-size: 14px; }
+
+#sidebar { width: 220px; min-height: 100vh; background: #fff; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; overflow-y: auto; }
+.sidebar-logo { padding: 18px 20px 14px; border-bottom: 1px solid #e0e0e0; display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 7px; background: #009fe8; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; color: #fff; }
+.logo-text { font-size: 14px; font-weight: 700; color: #222; }
+.logo-sub { font-size: 10px; color: #888; }
+.sidebar-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #aaa; padding: 16px 20px 5px; }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 20px; cursor: pointer; color: #555; font-size: 13px; font-weight: 500; border-left: 3px solid transparent; transition: all 0.12s; }
+.nav-item:hover { background: #f5f6fa; color: #222; }
+.nav-item.active { background: #eaf6fd; color: #009fe8; border-left-color: #009fe8; font-weight: 600; }
+.nav-badge { margin-left: auto; font-size: 9px; font-weight: 700; background: #009fe8; color: #fff; padding: 1px 6px; border-radius: 20px; }
+
+#main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; }
+
+#topbar { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 11px 28px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 50; flex-wrap: wrap; }
+.topbar-title { font-size: 15px; font-weight: 700; flex: 1; color: #222; min-width: 150px; }
+.filter-group { display: flex; align-items: flex-start; gap: 7px; }
+.filter-label { font-size: 11px; color: #888; font-weight: 600; white-space: nowrap; padding-top: 7px; }
+
+select, input[type=text], input[type=number], input[type=date], input[type=time], textarea {
+  background: #fff; border: 1px solid #d0d0d0; border-radius: 5px; color: #222;
+  padding: 6px 10px; font-size: 13px; outline: none; transition: border 0.12s; font-family: inherit;
+}
+select:focus, input:focus, textarea:focus { border-color: #009fe8; }
+
+/* Multi-select */
+select[multiple] { padding: 4px; height: auto; }
+select[multiple] option { padding: 4px 8px; border-radius: 3px; }
+select[multiple] option:checked { background: #009fe8; color: #fff; }
+.multi-hint { font-size: 10px; color: #aaa; margin-top: 2px; }
+
+#benefit-bar { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 9px 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.benefit-bar-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #009fe8; white-space: nowrap; }
+.benefit-field { display: flex; align-items: center; gap: 6px; }
+.benefit-field label { font-size: 11px; color: #888; white-space: nowrap; }
+.benefit-field input, .benefit-field select { padding: 5px 8px; font-size: 12px; }
+
+#page-content { padding: 28px; flex: 1; }
+.page { display: none; }
+.page.active { display: block; }
+
+.page-header { margin-bottom: 22px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.page-header h1 { font-size: 22px; font-weight: 700; color: #222; }
+.page-header p { color: #888; margin-top: 3px; font-size: 13px; }
+
+.card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 22px; margin-bottom: 20px; }
+.card-title { font-size: 13px; font-weight: 700; color: #444; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.field label { font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.4px; }
+.field input, .field select, .field textarea { width: 100%; }
+.field textarea { min-height: 68px; resize: vertical; }
+.field-hint { font-size: 11px; color: #aaa; }
+
+.btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 16px; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.12s; font-family: inherit; }
+.btn-primary { background: #009fe8; color: #fff; }
+.btn-primary:hover { background: #007ec0; }
+.btn-outline { background: #fff; color: #009fe8; border: 1.5px solid #009fe8; }
+.btn-outline:hover { background: #eaf6fd; }
+.btn-gray { background: #fff; color: #555; border: 1px solid #d0d0d0; }
+.btn-gray:hover { background: #f5f6fa; }
+.btn-danger { background: #fff; color: #e53935; border: 1px solid #e53935; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-row { display: flex; gap: 10px; margin-top: 18px; align-items: center; flex-wrap: wrap; }
+.btn-archive { background: none; border: none; color: #e53935; font-weight: 600; font-size: 12px; cursor: pointer; padding: 4px 0; font-family: inherit; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 700; color: #555; border-bottom: 2px solid #e0e0e0; white-space: nowrap; background: #f9f9f9; }
+td { padding: 11px 14px; border-bottom: 1px solid #f0f0f0; font-size: 13px; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafbfc; }
+
+.search-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.search-input { padding: 7px 12px; border: 1px solid #d0d0d0; border-radius: 5px; font-size: 13px; width: 220px; font-family: inherit; outline: none; }
+
+.tier-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-sapphire { background: #d0eeff; color: #007ec0; }
+.badge-emerald  { background: #d0f0e0; color: #1a8a4a; }
+.badge-pearl    { background: #fff8d0; color: #a08000; }
+.badge-ruby     { background: #ffd0d0; color: #b00020; }
+.badge-obsidian { background: #e0d0ff; color: #5c00d0; }
+.badge-onyx     { background: #222;    color: #fff;    }
+
+.status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.status-pill::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+.pill-active    { color: #1a8a4a; background: #d0f0e0; }
+.pill-draft     { color: #888;    background: #f0f0f0; }
+.pill-scheduled { color: #a08000; background: #fff8d0; }
+.pill-live      { color: #b00020; background: #ffd0d0; }
+
+.divider { height: 1px; background: #f0f0f0; margin: 18px 0; }
+.section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #009fe8; margin-bottom: 12px; }
+.info-box { background: #eaf6fd; border-left: 3px solid #009fe8; border-radius: 4px; padding: 10px 14px; font-size: 12px; color: #555; margin-bottom: 16px; }
+.warn-box { background: #fff8e1; border-left: 3px solid #f5c542; border-radius: 4px; padding: 10px 14px; font-size: 12px; color: #666; margin-bottom: 14px; }
+
+/* Tier selector card */
+.tier-selector-row { display: flex; align-items: flex-end; gap: 14px; padding: 14px; background: #f9f9f9; border: 1px solid #e8e8e8; border-radius: 6px; margin-bottom: 16px; }
+.tier-selector-row .field { margin-bottom: 0; min-width: 180px; }
+.tier-config-box { border: 1px solid #d0eeff; border-radius: 6px; padding: 18px; background: #fafeff; margin-bottom: 14px; }
+.tier-config-box.hidden { display: none; }
+
+/* Frequency / day checkboxes */
+.day-checks { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.day-check { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid #d0d0d0; border-radius: 20px; font-size: 12px; cursor: pointer; user-select: none; }
+.day-check input { accent-color: #009fe8; }
+.freq-sub { margin-top: 10px; }
+
+/* Prob rows (wheel/prize) */
+.prob-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #f9f9f9; border: 1px solid #e8e8e8; border-radius: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.prob-row input[type=text], .prob-row input[type=number], .prob-row select { padding: 5px 8px; font-size: 12px; }
+input[type=range] { width: 90px; accent-color: #009fe8; border: none; padding: 0; background: transparent; cursor: pointer; }
+.prob-pct { width: 38px; font-size: 13px; font-weight: 700; color: #009fe8; text-align: right; }
+.prob-total { font-size: 12px; color: #888; margin-top: 6px; }
+.prob-total strong { color: #009fe8; }
+
+/* Toggle */
+.toggle { position: relative; width: 36px; height: 20px; display: inline-block; }
+.toggle input { opacity:0; width:0; height:0; }
+.toggle-slider { position: absolute; cursor: pointer; top:0; left:0; right:0; bottom:0; background:#ccc; border-radius:20px; transition:.2s; }
+.toggle-slider::before { content:''; position:absolute; width:14px; height:14px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.2s; }
+.toggle input:checked + .toggle-slider { background: #009fe8; }
+.toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+.toggle-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.toggle-label { font-size: 13px; }
+
+.upload-zone { border: 2px dashed #ccc; border-radius: 8px; padding: 40px 24px; text-align: center; cursor: pointer; transition: all .15s; }
+.upload-zone:hover { border-color: #009fe8; background: #f0f9ff; }
+
+.tabs { display: flex; border-bottom: 2px solid #e0e0e0; margin-bottom: 18px; }
+.tab { padding: 9px 18px; font-size: 13px; font-weight: 600; color: #888; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.tab:hover { color: #222; }
+.tab.active { color: #009fe8; border-bottom-color: #009fe8; }
+
+.color-swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid #ddd; vertical-align: middle; margin-right: 5px; }
+.gem { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+.gem-sm { width: 20px; height: 20px; font-size: 11px; }
+.gem-sapphire { background: #d0eeff; } .gem-emerald { background: #d0f0e0; }
+.gem-pearl    { background: #fff8d0; } .gem-ruby    { background: #ffd0d0; }
+.gem-obsidian { background: #e0d0ff; } .gem-onyx    { background: #222; }
+
+.wheel-preview { width: 160px; height: 160px; border-radius: 50%; border: 3px solid #ddd; background: conic-gradient(#009fe8 0deg 60deg, #1a8a4a 60deg 120deg, #a08000 120deg 180deg, #b00020 180deg 240deg, #5c00d0 240deg 300deg, #222 300deg 360deg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.wheel-center { width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+/* Datetime pair */
+.datetime-pair { display: flex; gap: 6px; }
+.datetime-pair input { flex: 1; }
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">S</div>
+    <div><div class="logo-text">Skillz Loyalty</div><div class="logo-sub">Admin Portal</div></div>
+  </div>
+  <div class="sidebar-section">Core</div>
+  <div class="nav-item active" onclick="showPage('tier-console',this)">🏆 Tier Console</div>
+  <div class="sidebar-section">Benefit Builders</div>
+  <div class="nav-item" onclick="showPage('deposit-offers',this)">💰 Deposit Offers <span class="nav-badge">New</span></div>
+  <div class="nav-item" onclick="showPage('live-events',this)">🎮 Live Events</div>
+  <div class="nav-item" onclick="showPage('trophies',this)">🥇 Trophies</div>
+  <div class="nav-item" onclick="showPage('fast-withdrawals',this)">⚡ Fast Withdrawals</div>
+  <div class="nav-item" onclick="showPage('ticketz-multiplier',this)">✖ Ticketz Multiplier</div>
+  <div class="nav-item" onclick="showPage('discounted-games',this)">🎯 Discounted Games</div>
+  <div class="nav-item" onclick="showPage('interstitial',this)">📢 Interstitial</div>
+  <div class="sidebar-section">Onyx</div>
+  <div class="nav-item" onclick="showPage('onyx-segment',this)">💎 Onyx Segment Upload</div>
+  <div class="sidebar-section">Gamification</div>
+  <div class="nav-item" onclick="showPage('spin-wheel',this)">🎡 Spin the Wheel <span class="nav-badge">New</span></div>
+  <div class="nav-item" onclick="showPage('prize-box',this)">🎁 Prize Box <span class="nav-badge">New</span></div>
+</nav>
+
+<div id="main">
+
+<div id="topbar">
+  <div class="topbar-title" id="page-name">Tier Console</div>
+  <div class="filter-group">
+    <span class="filter-label">Games</span>
+    <div>
+      <select multiple size="3" style="width:190px" id="global-game">
+        <option>Solitaire Clash (GID-001)</option>
+        <option>21 Blitz (GID-002)</option>
+        <option>Spades Cash (GID-003)</option>
+        <option>Bingo Cash (GID-004)</option>
+        <option>Blackout Bingo (GID-005)</option>
+        <option>Pool Payday (GID-006)</option>
+      </select>
+      <div class="multi-hint">Ctrl/Cmd+click to select multiple</div>
+    </div>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Tier</span>
+    <select style="width:130px">
+      <option>All Tiers</option>
+      <option>Sapphire</option><option>Emerald</option><option>Pearl</option>
+      <option>Ruby</option><option>Obsidian</option><option>Onyx</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Env</span>
+    <select style="width:110px"><option>Production</option><option>Staging</option><option>Sandbox</option></select>
+  </div>
+</div>
+
+<div id="benefit-bar">
+  <span class="benefit-bar-label">⚙ Benefit Definition</span>
+  <div class="benefit-field"><label>Quantum</label><input type="number" placeholder="e.g. 2" style="width:80px" /></div>
+  <div class="benefit-field"><label>Time Window</label>
+    <select style="width:120px"><option>Per Day</option><option>Per Week</option><option>Per Month</option><option>Per Quarter</option><option>One-Time</option><option>Always On</option></select>
+  </div>
+  <div class="benefit-field"><label>Recurrence Count</label><input type="number" placeholder="e.g. 3" style="width:80px" /></div>
+  <div class="benefit-field"><label>Expiry</label>
+    <input type="number" placeholder="N" style="width:60px" />
+    <select style="width:85px"><option>Days</option><option>Weeks</option><option>Months</option><option>Never</option></select>
+  </div>
+  <button class="btn btn-gray btn-sm">Apply to Page</button>
+</div>
+
+<div id="page-content">
+
+<!-- ═══════════════════════════════════════ TIER CONSOLE ═══ -->
+<div id="tier-console" class="page active">
+  <div class="page-header">
+    <div><h1>Loyalty Tier</h1><p>Manage tiers, ticketz thresholds, and per-tier benefits.</p></div>
+    <button class="btn btn-primary" onclick="toggleEl('tier-new-form')">+ New Tier</button>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Icon (sm)</th><th>Icon (md)</th><th>Icon (lg)</th>
+          <th>Name</th><th>Color Code</th><th>Tier ID</th><th>Condition</th><th>Status</th>
+          <th>Edit</th><th>Translations</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="gem gem-sapphire gem-sm">💙</div></td>
+            <td><div class="gem gem-sapphire">💙</div></td>
+            <td><div class="gem gem-sapphire" style="width:40px;height:40px;font-size:24px">💙</div></td>
+            <td><strong>Sapphire</strong></td>
+            <td><span class="color-swatch" style="background:#009fe8"></span>#009fe8</td>
+            <td>1</td><td>Have at least 0 ticketz</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+            <td><button class="btn btn-outline btn-sm" onclick="openEdit('Sapphire',1,'#009fe8',0)">Edit Tier</button></td>
+            <td><button class="btn btn-outline btn-sm">Translations</button></td>
+          </tr>
+          <tr>
+            <td><div class="gem gem-emerald gem-sm">💚</div></td>
+            <td><div class="gem gem-emerald">💚</div></td>
+            <td><div class="gem gem-emerald" style="width:40px;height:40px;font-size:24px">💚</div></td>
+            <td><strong>Emerald</strong></td>
+            <td><span class="color-swatch" style="background:#04ca7f"></span>#04ca7f</td>
+            <td>2</td><td>Have at least 600 ticketz</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+            <td><button class="btn btn-outline btn-sm" onclick="openEdit('Emerald',2,'#04ca7f',600)">Edit Tier</button></td>
+            <td><button class="btn btn-outline btn-sm">Translations</button></td>
+          </tr>
+          <tr>
+            <td><div class="gem gem-pearl gem-sm">💛</div></td>
+            <td><div class="gem gem-pearl">💛</div></td>
+            <td><div class="gem gem-pearl" style="width:40px;height:40px;font-size:24px">💛</div></td>
+            <td><strong>Pearl</strong></td>
+            <td><span class="color-swatch" style="background:#ffce5c"></span>#ffce5c</td>
+            <td>3</td><td>Have at least 1,200 ticketz</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+            <td><button class="btn btn-outline btn-sm" onclick="openEdit('Pearl',3,'#ffce5c',1200)">Edit Tier</button></td>
+            <td><button class="btn btn-outline btn-sm">Translations</button></td>
+          </tr>
+          <tr>
+            <td><div class="gem gem-ruby gem-sm">❤️</div></td>
+            <td><div class="gem gem-ruby">❤️</div></td>
+            <td><div class="gem gem-ruby" style="width:40px;height:40px;font-size:24px">❤️</div></td>
+            <td><strong>Ruby</strong></td>
+            <td><span class="color-swatch" style="background:#a71414"></span>#a71414</td>
+            <td>4</td><td>Have at least 1,800 ticketz</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+            <td><button class="btn btn-outline btn-sm" onclick="openEdit('Ruby',4,'#a71414',1800)">Edit Tier</button></td>
+            <td><button class="btn btn-outline btn-sm">Translations</button></td>
+          </tr>
+          <tr>
+            <td><div class="gem gem-obsidian gem-sm">💜</div></td>
+            <td><div class="gem gem-obsidian">💜</div></td>
+            <td><div class="gem gem-obsidian" style="width:40px;height:40px;font-size:24px">💜</div></td>
+            <td><strong>Obsidian</strong></td>
+            <td><span class="color-swatch" style="background:#301695"></span>#301695</td>
+            <td>5</td><td>Have at least 2,400 ticketz</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+            <td><button class="btn btn-outline btn-sm" onclick="openEdit('Obsidian',5,'#301695',2400)">Edit Tier</button></td>
+            <td><button class="btn btn-outline btn-sm">Translations</button></td>
+          </tr>
+          <tr>
+            <td><div class="gem gem-onyx gem-sm">🖤</div></td>
+            <td><div class="gem gem-onyx">🖤</div></td>
+            <td><div class="gem gem-onyx" style="width:40px;height:40px;font-size:24px">🖤</div></td>
+            <td><strong>Onyx</strong></td>
+            <td><span class="color-swatch" style="background:#111"></span>#111111</td>
+            <td>6</td><td>Have at least 3,000 ticketz · Invite Only</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+            <td><button class="btn btn-outline btn-sm" onclick="openEdit('Onyx',6,'#111111',3000)">Edit Tier</button></td>
+            <td><button class="btn btn-outline btn-sm">Translations</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tier-edit-panel" class="card" style="display:none">
+    <div class="card-title">Edit Tier — <span id="edit-tier-name">—</span>
+      <button class="btn btn-gray btn-sm" onclick="toggleEl('tier-edit-panel')">✕ Close</button>
+    </div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Tier Name</label><input type="text" id="et-name" /></div>
+      <div class="field"><label>Tier ID</label><input type="number" id="et-id" /></div>
+      <div class="field"><label>Color Code</label><input type="text" id="et-color" /></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Min Ticketz Threshold</label><input type="number" id="et-min" /></div>
+      <div class="field"><label>Tier Type</label><select><option>Automatic (Ticketz-based)</option><option>Invite Only</option><option>Hybrid</option></select></div>
+      <div class="field"><label>Icon Asset URL</label><input type="text" placeholder="https://assets.skillz.com/..." /></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Benefits Enabled for This Tier</div>
+    <div class="grid-2">
+      <div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="toggle-label">Ticketz Multiplier</span></div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="toggle-label">Free Live Event Entry</span></div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="toggle-label">Trophies</span></div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="toggle-label">Discounted Games</span></div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="toggle-label">Deposit Offers</span></div>
+      </div>
+      <div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="toggle-label">Fast Withdrawals</span></div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="toggle-label">Spin the Wheel</span></div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="toggle-label">Prize Box</span></div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="toggle-label">Interstitial Promos</span></div>
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="toggle-label">Onyx Concierge</span></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary">Save Changes</button>
+      <button class="btn btn-gray" onclick="toggleEl('tier-edit-panel')">Cancel</button>
+      <button class="btn btn-danger btn-sm" style="margin-left:auto">Archive Tier</button>
+    </div>
+  </div>
+
+  <div id="tier-new-form" class="card" style="display:none">
+    <div class="card-title">New Tier <button class="btn btn-gray btn-sm" onclick="toggleEl('tier-new-form')">✕</button></div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Tier Name</label><input type="text" placeholder="e.g. Diamond" /></div>
+      <div class="field"><label>Color Code</label><input type="text" placeholder="#aabbcc" /></div>
+      <div class="field"><label>Icon Asset URL</label><input type="text" placeholder="https://assets.skillz.com/..." /></div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label>Min Ticketz</label><input type="number" /></div>
+      <div class="field"><label>Tier Type</label><select><option>Automatic</option><option>Invite Only</option></select></div>
+      <div class="field"><label>Tier ID</label><input type="number" /></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary">Create Tier</button><button class="btn btn-gray" onclick="toggleEl('tier-new-form')">Cancel</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tier × Benefit Matrix</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Benefit</th><th>💙 Sapphire</th><th>💚 Emerald</th><th>💛 Pearl</th><th>❤️ Ruby</th><th>💜 Obsidian</th><th>🖤 Onyx</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Ticketz Multiplier</td><td>1x</td><td>1.25x</td><td>1.5x</td><td>1.75x</td><td>2x</td><td>3x</td><td><span class="status-pill pill-active">Active</span></td></tr>
+          <tr><td>Withdrawal Speed</td><td>7 days</td><td>5 days</td><td>4 days</td><td>3 days</td><td>1 day</td><td>Same day</td><td><span class="status-pill pill-active">Active</span></td></tr>
+          <tr><td>Free Event Entries / Month</td><td>—</td><td>1</td><td>2</td><td>3</td><td>5</td><td>Unlimited</td><td><span class="status-pill pill-active">Active</span></td></tr>
+          <tr><td>Deposit Bonus</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Up to 50%</td><td><span class="status-pill pill-scheduled">Scheduled</span></td></tr>
+          <tr><td>Spin the Wheel</td><td>—</td><td>—</td><td>1x/week</td><td>2x/week</td><td>3x/week</td><td>Daily</td><td><span class="status-pill pill-draft">Draft</span></td></tr>
+          <tr><td>Prize Box</td><td>—</td><td>—</td><td>—</td><td>1x/month</td><td>2x/month</td><td>3x/month</td><td><span class="status-pill pill-draft">Draft</span></td></tr>
+          <tr><td>Game Discount</td><td>—</td><td>5%</td><td>8%</td><td>10%</td><td>15%</td><td>20%</td><td><span class="status-pill pill-active">Active</span></td></tr>
+          <tr><td>Trophies</td><td>—</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><span class="status-pill pill-active">Active</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div><!-- /tier-console -->
+
+
+<!-- ═══════════════════════════════════════ DEPOSIT OFFERS ═══ -->
+<div id="deposit-offers" class="page">
+  <div class="page-header">
+    <div><h1>Deposit Offers</h1><p>Limited-time deposit bonus offers per tier.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-gray">View Archived</button><button class="btn btn-primary">+ New Offer</button></div>
+  </div>
+  <div class="info-box">Deposit offers are currently restricted to Onyx tier. Expanding to Obsidian+ requires a Tier Console update.</div>
+  <div class="card">
+    <div class="card-title">Create Deposit Offer</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Offer Name</label><input type="text" placeholder="e.g. Onyx Welcome Bonus" /></div>
+      <div class="field"><label>Offer Type</label>
+        <select><option>Percentage Match (%)</option><option>Flat Bonus ($)</option><option>Ticketz Bonus</option><option>Cash + Ticketz</option></select></div>
+      <div class="field"><label>Promo Code (optional)</label><input type="text" placeholder="e.g. ONYX50" /></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Applicable Games</label>
+        <select multiple size="4">
+          <option selected>All Games</option><option>Solitaire Clash</option><option>21 Blitz</option>
+          <option>Spades Cash</option><option>Bingo Cash</option><option>Blackout Bingo</option><option>Pool Payday</option>
+        </select>
+        <div class="multi-hint">Ctrl/Cmd+click for multiple</div>
+      </div>
+      <div class="field"><label>Start Date &amp; Time</label>
+        <div class="datetime-pair"><input type="date" /><input type="time" /></div></div>
+      <div class="field"><label>End Date &amp; Time</label>
+        <div class="datetime-pair"><input type="date" /><input type="time" /></div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Bonus Parameters</div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Bonus Value (% or $)</label><input type="number" placeholder="e.g. 50" /></div>
+      <div class="field"><label>Min Deposit ($)</label><input type="number" placeholder="10" /></div>
+      <div class="field"><label>Max Deposit ($)</label><input type="number" placeholder="500" /></div>
+      <div class="field"><label>Bonus Cap ($)</label><input type="number" placeholder="100" /></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Max Redemptions / User</label><input type="number" value="1" /></div>
+      <div class="field"><label>Time Window</label><select><option>One-Time</option><option>Per Week</option><option>Per Month</option></select></div>
+      <div class="field"><label>Recurrence Count</label><input type="number" value="1" /></div>
+      <div class="field"><label>Expiry (Days)</label><input type="number" placeholder="30" /></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="field"><label>Total Redemption Cap</label><input type="number" placeholder="Unlimited" /></div>
+      <div class="field"><label>Wagering Requirement (x)</label><input type="number" placeholder="e.g. 1x (no requirement)" /></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Eligible Tiers</div>
+    <div class="tier-selector-row">
+      <div class="field"><label>Select Tier</label>
+        <select id="do-tier" onchange="showTierConfig('do',this.value)">
+          <option value="">— Choose a tier —</option>
+          <option value="sapphire">💙 Sapphire</option><option value="emerald">💚 Emerald</option>
+          <option value="pearl">💛 Pearl</option><option value="ruby">❤️ Ruby</option>
+          <option value="obsidian">💜 Obsidian</option><option value="onyx">🖤 Onyx</option>
+        </select>
+      </div>
+      <div style="font-size:12px;color:#888;padding-bottom:6px">Select tiers that are eligible for this offer</div>
+    </div>
+    <div id="do-config" class="tier-config-box hidden">
+      <div style="font-weight:700;font-size:13px;margin-bottom:12px" id="do-config-title">Configuring: —</div>
+      <div class="toggle-wrap"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="toggle-label">Eligible for this offer</span></div>
+      <div style="margin-top:10px"><button class="btn btn-outline btn-sm" onclick="addTierRow('do-summary','do-tier')">+ Add Tier</button></div>
+    </div>
+    <div id="do-summary" style="margin-top:12px"></div>
+    <div class="btn-row"><button class="btn btn-primary">Create Offer</button><button class="btn btn-gray">Save Draft</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Active &amp; Scheduled Offers</div>
+    <div class="search-row"><input class="search-input" placeholder="Search by ID..." /><input class="search-input" placeholder="Search by name..." /></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Offer ID</th><th>Offer Name</th><th>Tier</th><th>Bonus</th><th>Min/Max Deposit</th><th>Window</th><th>Redemptions</th><th>Status</th><th>Archive</th><th>Edit</th></tr></thead>
+        <tbody>
+          <tr><td>DO-001</td><td><strong>Onyx Welcome Bonus</strong></td><td><span class="tier-badge badge-onyx">🖤 Onyx</span></td><td>50% Match</td><td>$10 / $500</td><td>Jun 15 – Jun 30</td><td>214 / 500</td><td><span class="status-pill pill-active">Active</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+          <tr><td>DO-002</td><td><strong>Obsidian Weekend Boost</strong></td><td><span class="tier-badge badge-obsidian">💜 Obsidian</span></td><td>25% Match</td><td>$20 / $200</td><td>Jun 21 – Jun 22</td><td>— / 200</td><td><span class="status-pill pill-scheduled">Scheduled</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ LIVE EVENTS ═══ -->
+<div id="live-events" class="page">
+  <div class="page-header">
+    <div><h1>Live Events</h1><p>Configure free entry allocations per tier for live events.</p></div>
+    <button class="btn btn-primary">+ New Event</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Create Event</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Event Name</label><input type="text" placeholder="e.g. Onyx Friday Showdown" /></div>
+      <div class="field"><label>Event Type</label>
+        <select><option>Head-to-Head</option><option>Tournament</option><option>Bracket</option><option>Leaderboard</option></select></div>
+      <div class="field"><label>Applicable Games</label>
+        <select multiple size="4">
+          <option>Solitaire Clash</option><option>21 Blitz</option><option>Spades Cash</option>
+          <option>Bingo Cash</option><option>Blackout Bingo</option><option>Pool Payday</option>
+        </select>
+        <div class="multi-hint">Ctrl/Cmd+click for multiple</div>
+      </div>
+    </div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Entry Fee ($)</label><input type="number" placeholder="5.00" /></div>
+      <div class="field"><label>Prize Pool ($)</label><input type="number" placeholder="500" /></div>
+      <div class="field"><label>Max Participants</label><input type="number" placeholder="64" /></div>
+      <div class="field"><label>Event Date</label><input type="date" /></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Configure Free Entry Quantum by Tier</div>
+    <div class="tier-selector-row">
+      <div class="field"><label>Select Tier</label>
+        <select id="le-tier" onchange="showTierConfig('le',this.value)">
+          <option value="">— Choose a tier —</option>
+          <option value="sapphire">💙 Sapphire</option><option value="emerald">💚 Emerald</option>
+          <option value="pearl">💛 Pearl</option><option value="ruby">❤️ Ruby</option>
+          <option value="obsidian">💜 Obsidian</option><option value="onyx">🖤 Onyx</option>
+        </select>
+      </div>
+    </div>
+    <div id="le-config" class="tier-config-box hidden">
+      <div style="font-weight:700;font-size:13px;margin-bottom:12px" id="le-config-title">Configuring: —</div>
+      <div class="grid-4">
+        <div class="field"><label>Free Entries (Quantum)</label><input type="number" placeholder="e.g. 3" /></div>
+        <div class="field"><label>Free Entries / Day</label><input type="number" placeholder="e.g. 1" /><div class="field-hint">Max free entries usable per day</div></div>
+        <div class="field"><label>Time Window</label><select><option>Per Month</option><option>Per Week</option><option>Always On</option></select></div>
+        <div class="field"><label>Recurrence Count</label><input type="number" placeholder="e.g. 1" /></div>
+      </div>
+      <div class="grid-4">
+        <div class="field"><label>Expiry (Days)</label><input type="number" placeholder="Never" /></div>
+        <div class="field"><label>Rollover Unused Entries</label><select><option>No (forfeit at period end)</option><option>Yes (roll to next period)</option></select></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="addTierRow('le-summary','le-tier')">+ Save Tier Config</button>
+    </div>
+    <div id="le-summary" style="margin-top:12px"></div>
+    <div class="btn-row"><button class="btn btn-primary">Create Event</button><button class="btn btn-gray">Save Draft</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Upcoming Events</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Event ID</th><th>Event Name</th><th>Game(s)</th><th>Date</th><th>Entry Fee</th><th>Free Entries Used</th><th>Participants</th><th>Status</th><th>Edit</th></tr></thead>
+        <tbody>
+          <tr><td>EV-041</td><td><strong>Onyx Friday Showdown</strong></td><td>Solitaire Clash</td><td>Jun 21, 2026</td><td>$5.00</td><td>41/64</td><td>52/64</td><td><span class="status-pill pill-scheduled">Scheduled</span></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+          <tr><td>EV-040</td><td><strong>Obsidian Blitz Weekly</strong></td><td>21 Blitz, Spades Cash</td><td>Jun 19, 2026</td><td>$2.00</td><td>18/30</td><td>30/30</td><td><span class="status-pill pill-live">Live</span></td><td><button class="btn btn-outline btn-sm">VIEW</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ TROPHIES ═══ -->
+<div id="trophies" class="page">
+  <div class="page-header">
+    <div><h1>Trophies</h1><p>Design achievement trophies and award conditions per tier.</p></div>
+    <button class="btn btn-primary">+ New Trophy</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Create Trophy</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Trophy Name</label><input type="text" placeholder="e.g. First Win Streak" /></div>
+      <div class="field"><label>Trophy Asset URL</label><input type="text" placeholder="https://assets.skillz.com/..." /></div>
+      <div class="field"><label>Rarity</label><select><option>Common</option><option>Rare</option><option>Epic</option><option>Legendary</option></select></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Trigger Condition</label>
+        <select><option>Win Streak (N games)</option><option>Total Wins</option><option>Deposit Milestone</option><option>Games Played</option><option>Ticketz Earned</option><option>Tier Reached</option><option>Manual Award</option></select></div>
+      <div class="field"><label>Threshold Value</label><input type="number" placeholder="e.g. 5" /></div>
+      <div class="field"><label>Applicable Games</label>
+        <select multiple size="4">
+          <option selected>All Games</option><option>Solitaire Clash</option><option>21 Blitz</option>
+          <option>Spades Cash</option><option>Bingo Cash</option>
+        </select>
+        <div class="multi-hint">Ctrl/Cmd+click for multiple</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Configure Reward Quantum by Tier</div>
+    <div class="tier-selector-row">
+      <div class="field"><label>Select Tier</label>
+        <select id="tr-tier" onchange="showTierConfig('tr',this.value)">
+          <option value="">— Choose a tier —</option>
+          <option value="sapphire">💙 Sapphire</option><option value="emerald">💚 Emerald</option>
+          <option value="pearl">💛 Pearl</option><option value="ruby">❤️ Ruby</option>
+          <option value="obsidian">💜 Obsidian</option><option value="onyx">🖤 Onyx</option>
+        </select>
+      </div>
+    </div>
+    <div id="tr-config" class="tier-config-box hidden">
+      <div style="font-weight:700;font-size:13px;margin-bottom:12px" id="tr-config-title">Configuring: —</div>
+      <div class="grid-4">
+        <div class="field"><label>Ticketz Reward (Quantum)</label><input type="number" placeholder="500" /></div>
+        <div class="field"><label>Cash Reward ($)</label><input type="number" value="0" /></div>
+        <div class="field"><label>Time Window</label><select><option>One-Time</option><option>Per Season</option><option>Per Month</option></select></div>
+        <div class="field"><label>Expiry (Days)</label><input type="number" placeholder="Never" /></div>
+      </div>
+      <div class="field"><label>Trophy Description</label><input type="text" placeholder="User-facing text" /></div>
+      <button class="btn btn-outline btn-sm" onclick="addTierRow('tr-summary','tr-tier')">+ Save Tier Config</button>
+    </div>
+    <div id="tr-summary" style="margin-top:12px"></div>
+    <div class="btn-row"><button class="btn btn-primary">Create Trophy</button><button class="btn btn-gray">Save Draft</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Trophy Library</div>
+    <div class="search-row"><input class="search-input" placeholder="Search by name or ID..." /></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Icon</th><th>Name</th><th>Rarity</th><th>Trigger</th><th>Tier</th><th>Ticketz</th><th>Awarded</th><th>Status</th><th>Archive</th><th>Edit</th></tr></thead>
+        <tbody>
+          <tr><td>TR-001</td><td>🥇</td><td><strong>First Blood</strong></td><td>Common</td><td>First Win</td><td>All</td><td>100</td><td>8,241</td><td><span class="status-pill pill-active">Active</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+          <tr><td>TR-002</td><td>🏆</td><td><strong>Win Streak Legend</strong></td><td>Legendary</td><td>10 Win Streak</td><td><span class="tier-badge badge-ruby">❤️ Ruby+</span></td><td>2,000</td><td>143</td><td><span class="status-pill pill-active">Active</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+          <tr><td>TR-003</td><td>🖤</td><td><strong>Onyx Elite</strong></td><td>Legendary</td><td>Reach Onyx</td><td><span class="tier-badge badge-onyx">🖤 Onyx</span></td><td>5,000</td><td>941</td><td><span class="status-pill pill-active">Active</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ FAST WITHDRAWALS ═══ -->
+<div id="fast-withdrawals" class="page">
+  <div class="page-header">
+    <div><h1>Fast Withdrawals</h1><p>Configure withdrawal SLAs and caps per tier.</p></div>
+    <button class="btn btn-primary">Save Configuration</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Configure Withdrawal Speed by Tier</div>
+    <div class="section-label">Processing Time Quantum by Tier</div>
+    <div class="tier-selector-row">
+      <div class="field"><label>Select Tier</label>
+        <select id="fw-tier" onchange="showTierConfig('fw',this.value)">
+          <option value="">— Choose a tier —</option>
+          <option value="sapphire">💙 Sapphire</option><option value="emerald">💚 Emerald</option>
+          <option value="pearl">💛 Pearl</option><option value="ruby">❤️ Ruby</option>
+          <option value="obsidian">💜 Obsidian</option><option value="onyx">🖤 Onyx</option>
+        </select>
+      </div>
+    </div>
+    <div id="fw-config" class="tier-config-box hidden">
+      <div style="font-weight:700;font-size:13px;margin-bottom:12px" id="fw-config-title">Configuring: —</div>
+      <div class="grid-4">
+        <div class="field"><label>Processing Time (Quantum)</label>
+          <select><option>7 Days</option><option>5 Days</option><option>4 Days</option><option>3 Days</option><option>1 Day</option><option>Same Day</option></select></div>
+        <div class="field"><label>Time Window</label><select><option>Always On</option><option>Per Month</option></select></div>
+        <div class="field"><label>Recurrence Count</label><input type="number" placeholder="Unlimited" /></div>
+        <div class="field"><label>Expiry</label><select><option>Never</option><option>Per Tier Status</option></select></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="addTierRow('fw-summary','fw-tier')">+ Save Tier Config</button>
+    </div>
+    <div id="fw-summary" style="margin-top:12px"></div>
+    <div class="divider"></div>
+    <div class="section-label">Global Limits &amp; Caps</div>
+    <div class="grid-3">
+      <div class="field"><label>Min Withdrawal ($)</label><input type="number" value="5" /></div>
+      <div class="field"><label>Max Per Transaction ($)</label><input type="number" value="5000" /></div>
+      <div class="field"><label>Fast Withdrawal Cap / Month ($)</label><input type="number" value="10000" /></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary">Save Configuration</button><button class="btn btn-gray">Reset to Defaults</button></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ TICKETZ MULTIPLIER ═══ -->
+<div id="ticketz-multiplier" class="page">
+  <div class="page-header">
+    <div><h1>Ticketz Multiplier</h1><p>Configure earn multipliers with tier, frequency, respawn, and recurrence rules.</p></div>
+    <button class="btn btn-primary">+ New Rule</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Create Multiplier Rule</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Rule Name</label><input type="text" placeholder="e.g. Onyx 3x Always On" /></div>
+      <div class="field"><label>Select Tier</label>
+        <select id="tm-tier" onchange="showTierConfig('tm',this.value)">
+          <option value="">— Choose a tier —</option>
+          <option value="sapphire">💙 Sapphire</option><option value="emerald">💚 Emerald</option>
+          <option value="pearl">💛 Pearl</option><option value="ruby">❤️ Ruby</option>
+          <option value="obsidian">💜 Obsidian</option><option value="onyx">🖤 Onyx</option>
+        </select>
+      </div>
+      <div class="field"><label>Applicable Games</label>
+        <select multiple size="4">
+          <option selected>All Games</option><option>Solitaire Clash</option><option>21 Blitz</option>
+          <option>Spades Cash</option><option>Bingo Cash</option><option>Blackout Bingo</option><option>Pool Payday</option>
+        </select>
+        <div class="multi-hint">Ctrl/Cmd+click for multiple</div>
+      </div>
+    </div>
+
+    <div id="tm-config" class="tier-config-box hidden">
+      <div style="font-weight:700;font-size:13px;margin-bottom:14px" id="tm-config-title">Configuring: —</div>
+      <div class="grid-4" style="margin-bottom:14px">
+        <div class="field"><label>Multiplier Value (Quantum)</label>
+          <select><option>1x</option><option>1.25x</option><option>1.5x</option><option>1.75x</option><option>2x</option><option>2.5x</option><option>3x</option><option>Custom</option></select></div>
+        <div class="field"><label>Respawn After (Hours)</label>
+          <input type="number" placeholder="e.g. 24" />
+          <div class="field-hint">Time before user is re-eligible</div></div>
+        <div class="field"><label>Recurrence Count</label>
+          <input type="number" placeholder="e.g. 3" />
+          <div class="field-hint">Times per period</div></div>
+        <div class="field"><label>Max Ticketz Cap / Period</label>
+          <input type="number" placeholder="No cap" /></div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:14px">
+        <div class="field"><label>Start Date</label><input type="date" /></div>
+        <div class="field"><label>Start Time</label><input type="time" value="00:00" /></div>
+        <div class="field"><label>End Date (blank = ongoing)</label><input type="date" /></div>
+        <div class="field"><label>End Time</label><input type="time" value="23:59" /></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Frequency Configuration</div>
+      <div class="grid-4" style="margin-bottom:10px">
+        <div class="field"><label>Frequency Type</label>
+          <select id="tm-freq" onchange="updateFreq(this)">
+            <option value="always">Always Active</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="specific">Specific Days</option>
+          </select>
+        </div>
+        <div class="field" id="tm-daily-sub" style="display:none">
+          <label>Every N Days</label>
+          <input type="number" value="1" placeholder="1 = every day" />
+        </div>
+        <div class="field" id="tm-time-range">
+          <label>Active Time Window</label>
+          <div class="datetime-pair"><input type="time" value="00:00" /><input type="time" value="23:59" /></div>
+          <div class="field-hint">Start time – End time (user local)</div>
+        </div>
+      </div>
+      <div id="tm-day-checks" style="display:none">
+        <div class="field-hint" style="margin-bottom:6px">Active on:</div>
+        <div class="day-checks">
+          <label class="day-check"><input type="checkbox" checked /> Mon</label>
+          <label class="day-check"><input type="checkbox" checked /> Tue</label>
+          <label class="day-check"><input type="checkbox" checked /> Wed</label>
+          <label class="day-check"><input type="checkbox" checked /> Thu</label>
+          <label class="day-check"><input type="checkbox" checked /> Fri</label>
+          <label class="day-check"><input type="checkbox" /> Sat</label>
+          <label class="day-check"><input type="checkbox" /> Sun</label>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn btn-outline btn-sm" onclick="addTierRow('tm-summary','tm-tier')">+ Save Tier Config</button>
+      </div>
+    </div>
+    <div id="tm-summary" style="margin-top:12px"></div>
+    <div class="btn-row"><button class="btn btn-primary">Save Rule</button><button class="btn btn-gray">Save Draft</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Active Multiplier Rules</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Rule Name</th><th>Tier</th><th>Multiplier</th><th>Frequency</th><th>Respawn (hrs)</th><th>Recurrence</th><th>Start</th><th>End</th><th>Game(s)</th><th>Status</th><th>Archive</th><th>Edit</th></tr></thead>
+        <tbody>
+          <tr><td>TM-001</td><td><strong>Base Sapphire Rate</strong></td><td><span class="tier-badge badge-sapphire">💙 Sapphire</span></td><td>1x</td><td>Always</td><td>—</td><td>∞</td><td>—</td><td>Ongoing</td><td>All</td><td><span class="status-pill pill-active">Active</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+          <tr><td>TM-002</td><td><strong>Onyx Triple</strong></td><td><span class="tier-badge badge-onyx">🖤 Onyx</span></td><td>3x</td><td>Always</td><td>—</td><td>∞</td><td>—</td><td>Ongoing</td><td>All</td><td><span class="status-pill pill-active">Active</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+          <tr><td>TM-003</td><td><strong>Onyx Weekend Surge</strong></td><td><span class="tier-badge badge-onyx">🖤 Onyx</span></td><td>5x</td><td>Sat–Sun</td><td>168</td><td>1x/week</td><td>Jun 21 00:00</td><td>Jun 30 23:59</td><td>Solitaire Clash</td><td><span class="status-pill pill-draft">Draft</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ DISCOUNTED GAMES ═══ -->
+<div id="discounted-games" class="page">
+  <div class="page-header">
+    <div><h1>Discounted Games</h1><p>Configure entry fee discounts on specific games by tier.</p></div>
+    <button class="btn btn-primary">+ New Discount Rule</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Create Discount Rule</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Rule Name</label><input type="text" placeholder="e.g. Standard Loyalty Discounts" /></div>
+      <div class="field"><label>Applicable Games</label>
+        <select multiple size="4">
+          <option selected>All Games</option><option>Solitaire Clash</option><option>21 Blitz</option>
+          <option>Spades Cash</option><option>Bingo Cash</option><option>Blackout Bingo</option><option>Pool Payday</option>
+        </select>
+        <div class="multi-hint">Ctrl/Cmd+click for multiple</div>
+      </div>
+      <div class="field"><label>Tournament Type</label>
+        <select><option>All</option><option>H2H Only</option><option>Tournaments Only</option></select></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Min Entry Fee to Apply ($)</label><input type="number" placeholder="1.00" /></div>
+      <div class="field"><label>Discount Type</label><select><option>Percentage (%)</option><option>Flat ($)</option></select></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Configure Discount Quantum by Tier</div>
+    <div class="tier-selector-row">
+      <div class="field"><label>Select Tier</label>
+        <select id="dg-tier" onchange="showTierConfig('dg',this.value)">
+          <option value="">— Choose a tier —</option>
+          <option value="sapphire">💙 Sapphire</option><option value="emerald">💚 Emerald</option>
+          <option value="pearl">💛 Pearl</option><option value="ruby">❤️ Ruby</option>
+          <option value="obsidian">💜 Obsidian</option><option value="onyx">🖤 Onyx</option>
+        </select>
+      </div>
+    </div>
+    <div id="dg-config" class="tier-config-box hidden">
+      <div style="font-weight:700;font-size:13px;margin-bottom:12px" id="dg-config-title">Configuring: —</div>
+      <div class="grid-4">
+        <div class="field"><label>Discount Quantum (%)</label><input type="number" placeholder="e.g. 10" /></div>
+        <div class="field"><label>Max Discount / Game ($)</label><input type="number" placeholder="No cap" /></div>
+        <div class="field"><label>Max Uses / User / Period</label><input type="number" placeholder="∞" /></div>
+        <div class="field"><label>Time Window</label><select><option>Always On</option><option>Per Day</option><option>Per Week</option></select></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Recurrence Count</label><input type="number" placeholder="∞" /></div>
+        <div class="field"><label>Expiry (Days)</label><input type="number" placeholder="Never" /></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="addTierRow('dg-summary','dg-tier')">+ Save Tier Config</button>
+    </div>
+    <div id="dg-summary" style="margin-top:12px"></div>
+    <div class="btn-row"><button class="btn btn-primary">Create Rule</button><button class="btn btn-gray">Save Draft</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Active Discount Rules</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Rule Name</th><th>Game(s)</th><th>Sapphire</th><th>Emerald</th><th>Pearl</th><th>Ruby</th><th>Obsidian</th><th>Onyx</th><th>Status</th><th>Archive</th><th>Edit</th></tr></thead>
+        <tbody>
+          <tr><td>DG-001</td><td><strong>Standard Loyalty Discount</strong></td><td>All</td><td>0%</td><td>5%</td><td>8%</td><td>10%</td><td>15%</td><td>20%</td><td><span class="status-pill pill-active">Active</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ INTERSTITIAL ═══ -->
+<div id="interstitial" class="page">
+  <div class="page-header">
+    <div><h1>Interstitial Console</h1><p>Configure in-app interstitials per tier and trigger condition.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-gray">View Archived</button><button class="btn btn-primary">+ New Interstitial</button></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab3(this,'it-promo')">📈 Promotion / General</div>
+    <div class="tab" onclick="switchTab3(this,'it-demotion')">📉 Demotion Warning</div>
+    <div class="tab" onclick="switchTab3(this,'it-progress')">📊 Progress Interstitial</div>
+  </div>
+
+  <div id="it-promo" class="card" style="display:block">
+    <div class="card-title">Create Promotion Interstitial</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Name</label><input type="text" placeholder="e.g. Onyx Upgrade Nudge" /></div>
+      <div class="field"><label>Template</label>
+        <select><option>Tier Upgrade Announcement</option><option>Benefit Reminder</option><option>Limited Offer</option><option>Event Invitation</option><option>Custom</option></select></div>
+      <div class="field"><label>Target Tier</label>
+        <select><option>All Tiers</option><option>Sapphire</option><option>Emerald</option><option>Pearl</option><option>Ruby</option><option>Obsidian</option><option>Onyx</option></select></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Trigger Condition</div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Trigger Event</label>
+        <select><option>App Open</option><option>Post Game Completion</option><option>After Deposit</option><option>Tier Upgrade</option><option>Near Tier Threshold</option><option>First Login of Day</option><option>Idle (N days)</option></select></div>
+      <div class="field"><label>Ticketz % of Next Tier</label>
+        <div style="display:flex;align-items:center;gap:6px"><input type="number" value="90" style="width:70px" /><span style="font-size:13px;color:#555">% of next tier min</span></div>
+        <div class="field-hint">Trigger when user hits this % toward upgrade</div></div>
+      <div class="field"><label>Trigger Day</label>
+        <select><option>Any Day</option><option>Monday</option><option>Friday</option><option>Weekend Only</option><option>Weekdays Only</option></select></div>
+      <div class="field"><label>Trigger Time</label>
+        <select><option>Anytime</option><option>Morning (6am–12pm)</option><option>Afternoon (12pm–6pm)</option><option>Evening (6pm–11pm)</option></select></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Start Date</label><input type="date" /></div>
+      <div class="field"><label>End Date</label><input type="date" /></div>
+      <div class="field"><label>Quantum (impressions / trigger)</label><input type="number" value="1" /></div>
+      <div class="field"><label>Recurrence Count / User</label><input type="number" placeholder="Unlimited" /></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Frequency Caps</div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Max Shows / User / Day</label><input type="number" value="1" /></div>
+      <div class="field"><label>Max Shows / User / Week</label><input type="number" value="3" /></div>
+      <div class="field"><label>Min Gap Between Shows (Hrs)</label><input type="number" value="24" /></div>
+      <div class="field"><label>Lifetime Cap</label><input type="number" placeholder="Unlimited" /></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Creative</div>
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="field"><label>Headline</label><input type="text" placeholder="You're almost Onyx!" /></div>
+      <div class="field"><label>CTA Label</label><input type="text" placeholder="See My Benefits" /></div>
+    </div>
+    <div class="field" style="margin-bottom:14px"><label>Body Copy</label><textarea placeholder="You're only 2,000 Ticketz away from Onyx. Keep playing to unlock exclusive rewards!"></textarea></div>
+    <div class="grid-3">
+      <div class="field"><label>CTA Action</label><select><option>Open Benefits Page</option><option>Open Game Lobby</option><option>Open Deposit Flow</option><option>Dismiss</option></select></div>
+      <div class="field"><label>Banner Image URL</label><input type="text" placeholder="https://assets.skillz.com/..." /></div>
+      <div class="field"><label>Deep Link</label><input type="text" placeholder="skillz://..." /></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary">Launch Interstitial</button><button class="btn btn-gray">Save Draft</button><button class="btn btn-outline">Preview</button></div>
+  </div>
+
+  <div id="it-demotion" class="card" style="display:none">
+    <div class="card-title">Create Demotion Warning Interstitial</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Name</label><input type="text" placeholder="e.g. Ruby Demotion Warning" /></div>
+      <div class="field"><label>Type</label>
+        <select onchange="updateDemotionHint(this)">
+          <option value="atrisk">At-Risk Warning (near demotion threshold)</option>
+          <option value="post">Post-Demotion (user has been demoted)</option>
+        </select></div>
+      <div class="field"><label>Demoted From Tier</label>
+        <select><option>Any Tier</option><option>Emerald → Sapphire</option><option>Pearl → Emerald</option><option>Ruby → Pearl</option><option>Obsidian → Ruby</option><option>Onyx → Obsidian</option></select></div>
+    </div>
+    <div class="warn-box" id="demotion-hint">⚠️ <strong>At-Risk mode:</strong> Fires when user's Ticketz fall below the specified % of their current tier minimum.</div>
+    <div class="divider"></div>
+    <div class="section-label">Trigger Condition</div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Ticketz % of Tier Minimum</label>
+        <div style="display:flex;align-items:center;gap:6px"><input type="number" value="110" id="demotion-pct" style="width:80px" /><span style="font-size:13px;color:#555">%</span></div>
+        <div class="field-hint" id="demotion-pct-hint">e.g. 110% = trigger when user is 10% above the demotion line</div>
+      </div>
+      <div class="field"><label>Trigger Date</label>
+        <select><option>Immediately on breach</option><option>1 day after breach</option><option>3 days after breach</option><option>7 days after breach</option><option>Specific date</option></select></div>
+      <div class="field"><label>Specific Date (if above)</label><input type="date" /></div>
+      <div class="field"><label>Trigger Time</label>
+        <select><option>Anytime</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Frequency &amp; Count</div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Frequency</label>
+        <select><option>Once per demotion event</option><option>Daily (while at risk)</option><option>Every 2 days</option><option>Weekly</option></select></div>
+      <div class="field"><label>Max Shows / Demotion Event (Count)</label><input type="number" value="3" /><div class="field-hint">Max times shown per demotion event</div></div>
+      <div class="field"><label>Min Gap Between Shows (Hrs)</label><input type="number" value="24" /></div>
+      <div class="field"><label>Lifetime Cap Per User</label><input type="number" placeholder="Unlimited" /></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Quantum (impressions/trigger)</label><input type="number" value="1" /></div>
+      <div class="field"><label>Recurrence Count</label><input type="number" value="3" /></div>
+      <div class="field"><label>Expiry After Demotion (Days)</label><input type="number" value="7" /></div>
+      <div class="field"><label>Time Window</label><select><option>Per Day</option><option>Per Demotion Event</option><option>Per Week</option></select></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Creative</div>
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="field"><label>Headline</label><input type="text" placeholder="e.g. Your Ruby status is at risk!" /></div>
+      <div class="field"><label>CTA Label</label><input type="text" placeholder="e.g. Play Now to Stay Ruby" /></div>
+    </div>
+    <div class="field" style="margin-bottom:14px"><label>Body Copy</label><textarea placeholder="You need 200 more Ticketz to keep your Ruby tier. Play before [date] to maintain your benefits!"></textarea></div>
+    <div class="grid-4">
+      <div class="field"><label>CTA Action</label><select><option>Open Game Lobby</option><option>Open Benefits Page</option><option>Open Deposit Flow</option><option>Dismiss</option></select></div>
+      <div class="field"><label>Ticketz Shortfall Display</label>
+        <select><option>Show exact shortfall</option><option>Show % to safe zone</option><option>Show days remaining</option><option>Hidden</option></select></div>
+      <div class="field"><label>Banner Image URL</label><input type="text" placeholder="https://assets.skillz.com/..." /></div>
+      <div class="field"><label>Deep Link</label><input type="text" placeholder="skillz://..." /></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary">Launch Demotion Interstitial</button><button class="btn btn-gray">Save Draft</button><button class="btn btn-outline">Preview</button></div>
+  </div>
+
+  <!-- ─── PROGRESS INTERSTITIAL ─── -->
+  <div id="it-progress" class="card" style="display:none">
+    <div class="card-title">Create Progress Interstitial</div>
+    <div class="info-box">Progress interstitials celebrate milestones and motivate continued play. They fire when a user crosses a defined % threshold toward tier upgrade, completes a streak, or hits a benefit milestone.</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Name</label><input type="text" placeholder="e.g. You're 75% to Onyx!" /></div>
+      <div class="field"><label>Template</label>
+        <select><option>Tier Progress Bar</option><option>Milestone Achievement</option><option>Streak Celebration</option><option>Benefit Unlocked</option><option>Custom</option></select></div>
+      <div class="field"><label>Target Tier (Progress Toward)</label>
+        <select><option>All Tiers</option><option>Sapphire → Emerald</option><option>Emerald → Pearl</option><option>Pearl → Ruby</option><option>Ruby → Obsidian</option><option>Obsidian → Onyx</option></select></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Progress Trigger Condition</div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Condition Type</label>
+        <select id="prog-cond-type" onchange="updateProgCondition(this)">
+          <option value="ticketz-pct">Ticketz % of Next Tier</option>
+          <option value="milestone">Ticketz Milestone (exact)</option>
+          <option value="streak">Win Streak Count</option>
+          <option value="games-played">Games Played Count</option>
+          <option value="benefit-unlocked">Benefit First Unlocked</option>
+          <option value="deposit-made">Deposit Made</option>
+        </select>
+      </div>
+      <div class="field" id="prog-pct-field">
+        <label>Ticketz % of Next Tier Threshold</label>
+        <select>
+          <option>25% — Early nudge</option>
+          <option>50% — Halfway milestone</option>
+          <option>75% — Getting close</option>
+          <option>90% — Almost there</option>
+          <option>100% — Tier unlock!</option>
+          <option>Custom %</option>
+        </select>
+        <div class="field-hint">Fire when user reaches this % toward the next tier</div>
+      </div>
+      <div class="field" id="prog-custom-pct" style="display:none">
+        <label>Custom % Value</label>
+        <input type="number" placeholder="e.g. 66" min="1" max="100" />
+      </div>
+      <div class="field" id="prog-milestone-field" style="display:none">
+        <label>Ticketz Milestone Value</label>
+        <input type="number" placeholder="e.g. 1000" />
+        <div class="field-hint">Fire when cumulative ticketz hit this exact amount</div>
+      </div>
+      <div class="field" id="prog-streak-field" style="display:none">
+        <label>Streak Count</label>
+        <input type="number" placeholder="e.g. 5" />
+        <div class="field-hint">Fire when user achieves this many consecutive wins</div>
+      </div>
+      <div class="field" id="prog-games-field" style="display:none">
+        <label>Games Played Count</label>
+        <input type="number" placeholder="e.g. 10" />
+        <div class="field-hint">Fire at this total games played count (current period)</div>
+      </div>
+      <div class="field">
+        <label>Condition Reset</label>
+        <select><option>Per Tier Cycle</option><option>Per Day</option><option>Per Week</option><option>Per Month</option><option>One-Time Lifetime</option></select>
+      </div>
+    </div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Target Game(s)</label>
+        <select multiple size="4">
+          <option selected>All Games</option><option>Solitaire Clash</option><option>21 Blitz</option>
+          <option>Spades Cash</option><option>Bingo Cash</option><option>Blackout Bingo</option><option>Pool Payday</option>
+        </select>
+        <div class="multi-hint">Ctrl/Cmd+click for multiple</div>
+      </div>
+      <div class="field"><label>Start Date</label><input type="date" /></div>
+      <div class="field"><label>End Date (blank = ongoing)</label><input type="date" /></div>
+      <div class="field"><label>Trigger Surface</label>
+        <select><option>Post-Game Result Screen</option><option>App Open</option><option>Game Lobby</option><option>Home Screen</option></select></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Frequency &amp; Count</div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Quantum (impressions / trigger)</label><input type="number" value="1" /></div>
+      <div class="field"><label>Recurrence Count / User</label><input type="number" value="1" /><div class="field-hint">Per condition reset period</div></div>
+      <div class="field"><label>Min Gap Between Shows (Hrs)</label><input type="number" value="24" /></div>
+      <div class="field"><label>Lifetime Cap per User</label><input type="number" placeholder="Unlimited" /></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Creative</div>
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="field"><label>Headline</label><input type="text" placeholder="e.g. You're 75% to Ruby! 🎯" /></div>
+      <div class="field"><label>CTA Label</label><input type="text" placeholder="e.g. Keep Playing" /></div>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <label>Body Copy</label>
+      <textarea placeholder="e.g. You're so close to Ruby tier! Earn {ticketz_needed} more Ticketz to unlock exclusive benefits including 3x fast withdrawals and weekly spins."></textarea>
+      <div class="field-hint">Supports dynamic tokens: {tier_name}, {ticketz_needed}, {pct_complete}, {next_tier_name}, {benefit_name}</div>
+    </div>
+    <div class="grid-4">
+      <div class="field"><label>Show Progress Bar</label>
+        <select><option>Yes — Animated fill bar</option><option>Yes — Static bar</option><option>No — Text only</option></select></div>
+      <div class="field"><label>CTA Action</label>
+        <select><option>Open Game Lobby</option><option>Open Benefits Page</option><option>Open Deposit Flow</option><option>Dismiss</option></select></div>
+      <div class="field"><label>Banner Image URL</label><input type="text" placeholder="https://assets.skillz.com/..." /></div>
+      <div class="field"><label>Deep Link</label><input type="text" placeholder="skillz://..." /></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary">Launch Progress Interstitial</button><button class="btn btn-gray">Save Draft</button><button class="btn btn-outline">Preview</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Active Interstitials</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Target Tier</th><th>Trigger</th><th>Ticketz %</th><th>Freq</th><th>Count</th><th>Impressions</th><th>CTR</th><th>Status</th><th>Archive</th><th>Edit</th></tr></thead>
+        <tbody>
+          <tr><td>IN-001</td><td><strong>Onyx Upgrade Nudge</strong></td><td>Promotion</td><td><span class="tier-badge badge-obsidian">💜 Obsidian</span></td><td>Near Threshold</td><td>90%</td><td>1/day</td><td>3</td><td>4,201</td><td>18.2%</td><td><span class="status-pill pill-active">Active</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+          <tr><td>IN-002</td><td><strong>Ruby Demotion Warning</strong></td><td>Demotion</td><td><span class="tier-badge badge-ruby">❤️ Ruby</span></td><td>110% of min</td><td>110%</td><td>Daily</td><td>3</td><td>891</td><td>24.1%</td><td><span class="status-pill pill-active">Active</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ ONYX SEGMENT ═══ -->
+<div id="onyx-segment" class="page">
+  <div class="page-header">
+    <div><h1>Onyx Segment Upload</h1><p>Upload analytics-defined Onyx user segments for invite-only tier assignment.</p></div>
+    <button class="btn btn-outline">Download Template CSV</button>
+  </div>
+  <div class="info-box">Onyx tier is invite-only and defined by Analytics. Upload a CSV to assign or refresh membership. Users are notified within 24 hours.</div>
+  <div class="card">
+    <div class="card-title">Upload New Segment</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Segment Label</label><input type="text" placeholder="e.g. Q2 2026 Onyx Cohort" /></div>
+      <div class="field"><label>Effective Date</label><input type="date" /></div>
+      <div class="field"><label>Expiry Date (optional)</label><input type="date" /></div>
+    </div>
+    <div class="field" style="margin-bottom:14px"><label>Notes / Context</label><textarea placeholder="e.g. Top 1% players by LTV in Q2 2026, sourced from BigQuery on Jun 15"></textarea></div>
+    <div class="upload-zone">
+      <div style="font-size:32px;margin-bottom:10px">📁</div>
+      <div style="font-weight:600;margin-bottom:4px">Drop CSV file here or click to browse</div>
+      <div style="font-size:12px;color:#888">Required columns: user_id, skillz_username, segment_label, effective_date</div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary">⬆ Upload &amp; Process</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Current Onyx Segment</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+      <div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:8px;padding:14px"><div style="font-size:22px;font-weight:800">941</div><div style="font-size:11px;color:#888">Total Onyx Users</div></div>
+      <div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:8px;padding:14px"><div style="font-size:22px;font-weight:800;color:#1a8a4a">+47</div><div style="font-size:11px;color:#888">Added This Upload</div></div>
+      <div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:8px;padding:14px"><div style="font-size:22px;font-weight:800;color:#b00020">-12</div><div style="font-size:11px;color:#888">Removed (Expired)</div></div>
+      <div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:8px;padding:14px"><div style="font-size:22px;font-weight:800">Jun 1</div><div style="font-size:11px;color:#888">Last Upload</div></div>
+    </div>
+    <div class="search-row"><input class="search-input" placeholder="Search by user ID..." /><input class="search-input" placeholder="Search by username..." /></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>User ID</th><th>Username</th><th>Primary Game</th><th>LTV ($)</th><th>Ticketz</th><th>Onyx Since</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>U-00192</td><td><strong>@playerknight</strong></td><td>Solitaire Clash</td><td>$4,210</td><td>82,400</td><td>Mar 2026</td><td><span class="status-pill pill-active">Active Onyx</span></td><td><button class="btn btn-danger btn-sm">Revoke</button></td></tr>
+          <tr><td>U-00887</td><td><strong>@blitz_queen</strong></td><td>21 Blitz</td><td>$3,880</td><td>61,200</td><td>Apr 2026</td><td><span class="status-pill pill-active">Active Onyx</span></td><td><button class="btn btn-danger btn-sm">Revoke</button></td></tr>
+          <tr><td>U-01104</td><td><strong>@spadesking99</strong></td><td>Spades Cash</td><td>$2,150</td><td>44,900</td><td>Jun 2026</td><td><span class="status-pill pill-scheduled">Pending</span></td><td><button class="btn btn-primary btn-sm">Activate</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="btn-row"><button class="btn btn-gray">Export Segment</button><button class="btn btn-danger">Clear &amp; Re-Upload</button></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ SPIN THE WHEEL ═══ -->
+<div id="spin-wheel" class="page">
+  <div class="page-header">
+    <div><h1>Spin the Wheel</h1><p>Configure wheel prizes and drop probabilities per tier.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-gray">View Archived</button><button class="btn btn-primary">+ New Wheel</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Wheel Configuration</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Wheel Name</label><input type="text" placeholder="e.g. Ruby Weekly Spin" /></div>
+      <div class="field"><label>Applicable Games</label>
+        <select multiple size="4">
+          <option selected>All Games</option><option>Solitaire Clash</option><option>21 Blitz</option>
+          <option>Spades Cash</option><option>Bingo Cash</option><option>Blackout Bingo</option><option>Pool Payday</option>
+        </select>
+        <div class="multi-hint">Ctrl/Cmd+click for multiple</div>
+      </div>
+      <div class="field"><label>Spins Allowed</label>
+        <select><option>1 per week</option><option>2 per week</option><option>3 per week</option><option>Daily</option><option>Unlimited</option></select></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Start Date</label><input type="date" /></div>
+      <div class="field"><label>Start Time</label><input type="time" value="00:00" /></div>
+      <div class="field"><label>End Date</label><input type="date" /></div>
+      <div class="field"><label>End Time</label><input type="time" value="23:59" /></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Respawn (Hours)</label><input type="number" value="168" /><div class="field-hint">168 = 1 week</div></div>
+      <div class="field"><label>Quantum (Spins)</label><input type="number" value="1" /></div>
+      <div class="field"><label>Recurrence Count</label><input type="number" value="1" /></div>
+      <div class="field"><label>Expiry (Days)</label><input type="number" placeholder="30" /></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Prize Table — Select Tier</div>
+    <div class="tier-selector-row">
+      <div class="field"><label>Configure Prize Table for Tier</label>
+        <select id="sw-tier" onchange="showWheelTier(this.value)">
+          <option value="">— Choose a tier —</option>
+          <option value="pearl">💛 Pearl</option><option value="ruby">❤️ Ruby</option>
+          <option value="obsidian">💜 Obsidian</option><option value="onyx">🖤 Onyx</option>
+        </select>
+      </div>
+      <div style="font-size:12px;color:#888;padding-bottom:6px">Each tier has its own prize table</div>
+    </div>
+    <div id="sw-prize-area" style="display:none;margin-top:12px">
+      <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+        <div class="wheel-preview"><div class="wheel-center">🎡</div></div>
+        <div style="flex:1">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+            <strong style="font-size:13px" id="sw-tier-label">—</strong>
+            <span style="font-size:11px;color:#888">Prize probability must total 100%</span>
+          </div>
+          <div id="sw-rows">
+            <div class="prob-row"><input type="text" placeholder="Prize label" style="width:140px" value="500 Ticketz" /><input type="number" value="500" style="width:80px" /><select style="width:110px"><option>Ticketz</option><option>Cash ($)</option><option>Bonus Cash</option><option>Free Entry</option><option>Trophy</option><option>None</option></select><input type="range" min="0" max="100" value="35" oninput="this.nextElementSibling.textContent=this.value+'%'" /><div class="prob-pct">35%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button></div>
+            <div class="prob-row"><input type="text" placeholder="Prize label" style="width:140px" value="1,000 Ticketz" /><input type="number" value="1000" style="width:80px" /><select style="width:110px"><option>Ticketz</option><option>Cash ($)</option><option>Bonus Cash</option><option>Free Entry</option></select><input type="range" min="0" max="100" value="30" oninput="this.nextElementSibling.textContent=this.value+'%'" /><div class="prob-pct">30%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button></div>
+            <div class="prob-row"><input type="text" placeholder="Prize label" style="width:140px" value="Free Entry" /><input type="number" value="1" style="width:80px" /><select style="width:110px"><option>Ticketz</option><option>Cash ($)</option><option>Bonus Cash</option><option selected>Free Entry</option></select><input type="range" min="0" max="100" value="20" oninput="this.nextElementSibling.textContent=this.value+'%'" /><div class="prob-pct">20%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button></div>
+            <div class="prob-row"><input type="text" placeholder="Prize label" style="width:140px" value="$2 Cash" /><input type="number" value="2" style="width:80px" /><select style="width:110px"><option>Ticketz</option><option selected>Cash ($)</option><option>Bonus Cash</option><option>Free Entry</option></select><input type="range" min="0" max="100" value="10" oninput="this.nextElementSibling.textContent=this.value+'%'" /><div class="prob-pct">10%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button></div>
+            <div class="prob-row"><input type="text" placeholder="Prize label" style="width:140px" value="Try Again" /><input type="number" value="0" style="width:80px" /><select style="width:110px"><option>Ticketz</option><option>Cash ($)</option><option>Bonus Cash</option><option>Free Entry</option><option selected>None</option></select><input type="range" min="0" max="100" value="5" oninput="this.nextElementSibling.textContent=this.value+'%'" /><div class="prob-pct">5%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button></div>
+          </div>
+          <div class="prob-total">Total: <strong>100%</strong> — must equal 100% to publish</div>
+          <button class="btn btn-gray btn-sm" style="margin-top:10px" onclick="addPrizeRow('sw-rows')">+ Add Prize Segment</button>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary">Save Wheel Config</button><button class="btn btn-outline">Preview Wheel</button><button class="btn btn-gray">Save Draft</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Wheel Configurations</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Tier</th><th>Spins / Period</th><th>Start Date</th><th>End Date</th><th>Segments</th><th>Status</th><th>Archive</th><th>Edit</th></tr></thead>
+        <tbody>
+          <tr><td>SW-001</td><td><strong>Pearl Weekly Spin</strong></td><td><span class="tier-badge badge-pearl">💛 Pearl</span></td><td>1/week</td><td>Jun 21, 2026</td><td>Jul 21, 2026</td><td>5</td><td><span class="status-pill pill-draft">Draft</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+          <tr><td>SW-002</td><td><strong>Onyx Daily Spin</strong></td><td><span class="tier-badge badge-onyx">🖤 Onyx</span></td><td>Daily</td><td>Jul 1, 2026</td><td>Ongoing</td><td>4</td><td><span class="status-pill pill-draft">Draft</span></td><td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ PRIZE BOX ═══ -->
+<div id="prize-box" class="page">
+  <div class="page-header">
+    <div><h1>Prize Boxes</h1><p>Configure prize box loot tables and drop probabilities per tier.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-gray">View Archived</button><button class="btn btn-primary">+ New Prize Box</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Prize Box Builder</div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="field"><label>Box Name</label><input type="text" placeholder="e.g. Onyx Monthly Treasure Box" /></div>
+      <div class="field"><label>Box Art / Asset URL</label><input type="text" placeholder="https://assets.skillz.com/prize-box/..." /></div>
+      <div class="field"><label>Box Color (Hex)</label><input type="text" placeholder="#4a90d9" /></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Start Date</label><input type="date" /></div>
+      <div class="field"><label>Start Time</label><input type="time" value="00:00" /></div>
+      <div class="field"><label>End Date</label><input type="date" /></div>
+      <div class="field"><label>End Time</label><input type="time" value="23:59" /></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Opens Allowed</label>
+        <select><option>1 per month</option><option>2 per month</option><option>3 per month</option><option>1 per week</option></select></div>
+      <div class="field"><label>Quantum (Boxes)</label><input type="number" value="1" /></div>
+      <div class="field"><label>Recurrence Count</label><input type="number" value="1" /></div>
+      <div class="field"><label>Expiry (Days)</label><input type="number" value="30" /></div>
+    </div>
+    <div class="field" style="margin-bottom:14px"><label>Applicable Games</label>
+      <select multiple size="4" style="width:300px">
+        <option selected>All Games</option><option>Solitaire Clash</option><option>21 Blitz</option>
+        <option>Spades Cash</option><option>Bingo Cash</option><option>Blackout Bingo</option><option>Pool Payday</option>
+      </select>
+      <div class="multi-hint">Ctrl/Cmd+click for multiple</div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Loot Table — Select Tier</div>
+    <div class="tier-selector-row">
+      <div class="field"><label>Configure Loot Table for Tier</label>
+        <select id="pb-tier" onchange="showPrizeTier(this.value)">
+          <option value="">— Choose a tier —</option>
+          <option value="ruby">❤️ Ruby</option><option value="obsidian">💜 Obsidian</option><option value="onyx">🖤 Onyx</option>
+        </select>
+      </div>
+      <div style="font-size:12px;color:#888;padding-bottom:6px">Each tier gets its own loot table</div>
+    </div>
+    <div id="pb-prize-area" style="display:none;margin-top:12px">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        <strong style="font-size:13px" id="pb-tier-label">—</strong>
+        <span style="font-size:11px;color:#888">Prize probability must total 100%</span>
+      </div>
+      <div style="font-size:11px;color:#888;margin-bottom:10px">ℹ️ $$ = Bonus Cash, $ = Real Cash, T = Ticketz, Z = Z Points</div>
+      <div id="pb-rows">
+        <div class="prob-row"><input type="text" placeholder="Prize label" style="width:160px" value="2,500 Ticketz" /><input type="number" value="2500" style="width:80px" /><select style="width:120px"><option>Ticketz</option><option>Cash ($)</option><option>Bonus Cash ($$)</option><option>Z Points</option><option>Free Entry</option><option>Trophy</option><option>None</option></select><input type="range" min="0" max="100" value="40" oninput="this.nextElementSibling.textContent=this.value+'%'" /><div class="prob-pct">40%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button></div>
+        <div class="prob-row"><input type="text" placeholder="Prize label" style="width:160px" value="$5 Real Cash" /><input type="number" value="5" style="width:80px" /><select style="width:120px"><option>Ticketz</option><option selected>Cash ($)</option><option>Bonus Cash ($$)</option><option>Z Points</option><option>Free Entry</option></select><input type="range" min="0" max="100" value="30" oninput="this.nextElementSibling.textContent=this.value+'%'" /><div class="prob-pct">30%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button></div>
+        <div class="prob-row"><input type="text" placeholder="Prize label" style="width:160px" value="3 Free Entries" /><input type="number" value="3" style="width:80px" /><select style="width:120px"><option>Ticketz</option><option>Cash ($)</option><option>Bonus Cash ($$)</option><option>Z Points</option><option selected>Free Entry</option></select><input type="range" min="0" max="100" value="20" oninput="this.nextElementSibling.textContent=this.value+'%'" /><div class="prob-pct">20%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button></div>
+        <div class="prob-row"><input type="text" placeholder="Prize label" style="width:160px" value="Rare Trophy" /><input type="number" value="1" style="width:80px" /><select style="width:120px"><option>Ticketz</option><option>Cash ($)</option><option>Bonus Cash ($$)</option><option>Z Points</option><option>Free Entry</option><option selected>Trophy</option></select><input type="range" min="0" max="100" value="10" oninput="this.nextElementSibling.textContent=this.value+'%'" /><div class="prob-pct">10%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button></div>
+      </div>
+      <div class="prob-total">Total: <strong>100%</strong></div>
+      <button class="btn btn-gray btn-sm" style="margin-top:10px" onclick="addPrizeRow('pb-rows')">+ Add Prize</button>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary">Save Prize Box</button><button class="btn btn-outline">Preview Box</button><button class="btn btn-gray">Save Draft</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Prize Box Library</div>
+    <div class="search-row"><input class="search-input" placeholder="Search by ID..." /><input class="search-input" placeholder="Search by name..." /></div>
+    <div style="font-size:12px;color:#888;margin-bottom:12px">$$ = Bonus Cash · $ = Real Cash · T = Ticketz · Z = Z Points</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Prize Box ID</th><th>Preview</th><th>Name</th><th>Tier</th><th>Cash ($)</th><th>Bonus Cash ($$)</th><th>Ticketz (T)</th><th>Z Points</th><th>Start Date</th><th>End Date</th><th>Opens/Period</th><th>Status</th><th>Archive</th><th>Edit</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>PB-135</td>
+            <td><div style="width:24px;height:24px;border-radius:4px;background:#4a90d9"></div></td>
+            <td><strong>10 Dollars Bonus Cash</strong></td>
+            <td><span class="tier-badge badge-onyx">🖤 Onyx</span></td>
+            <td>—</td><td style="color:#1a8a4a;font-weight:600">$10–$10 · 100%</td><td>—</td><td>—</td>
+            <td>Jun 1, 2026</td><td>Jun 30, 2026</td><td>1/month</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+            <td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td>
+          </tr>
+          <tr>
+            <td>PB-82</td>
+            <td><div style="width:24px;height:24px;border-radius:4px;background:#4a90d9"></div></td>
+            <td><strong>100 Ticketz</strong></td>
+            <td><span class="tier-badge badge-ruby">❤️ Ruby</span></td>
+            <td>—</td><td>—</td><td style="color:#a08000;font-weight:600">100T–100T · 100%</td><td>—</td>
+            <td>Jun 1, 2026</td><td>Jul 1, 2026</td><td>1/month</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+            <td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td>
+          </tr>
+          <tr>
+            <td>PB-18</td>
+            <td><div style="width:24px;height:24px;border-radius:4px;background:#1a8a4a"></div></td>
+            <td><strong>100.00 Z Points</strong></td>
+            <td><span class="tier-badge badge-obsidian">💜 Obsidian</span></td>
+            <td>—</td><td>—</td><td>—</td><td style="color:#009fe8;font-weight:600">z100–z100 · 100%</td>
+            <td>Jun 15, 2026</td><td>Jul 15, 2026</td><td>1/month</td>
+            <td><span class="status-pill pill-active">Active</span></td>
+            <td><button class="btn-archive">ARCHIVE</button></td><td><button class="btn btn-outline btn-sm">EDIT</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page-content -->
+</div><!-- /main -->
+
+<script>
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  const names = {
+    'tier-console':'Tier Console','deposit-offers':'Deposit Offers','live-events':'Live Events',
+    'trophies':'Trophies','fast-withdrawals':'Fast Withdrawals','ticketz-multiplier':'Ticketz Multiplier',
+    'discounted-games':'Discounted Games','interstitial':'Interstitial Console',
+    'onyx-segment':'Onyx Segment Upload','spin-wheel':'Spin the Wheel','prize-box':'Prize Boxes'
+  };
+  document.getElementById('page-name').textContent = names[id] || id;
+}
+
+function toggleEl(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function openEdit(name, id, color, min) {
+  document.getElementById('tier-edit-panel').style.display = 'block';
+  document.getElementById('edit-tier-name').textContent = name;
+  document.getElementById('et-name').value = name;
+  document.getElementById('et-id').value = id;
+  document.getElementById('et-color').value = color;
+  document.getElementById('et-min').value = min;
+  document.getElementById('tier-edit-panel').scrollIntoView({behavior:'smooth'});
+}
+
+const tierLabels = {
+  sapphire:'💙 Sapphire', emerald:'💚 Emerald', pearl:'💛 Pearl',
+  ruby:'❤️ Ruby', obsidian:'💜 Obsidian', onyx:'🖤 Onyx'
+};
+const tierClasses = {
+  sapphire:'badge-sapphire', emerald:'badge-emerald', pearl:'badge-pearl',
+  ruby:'badge-ruby', obsidian:'badge-obsidian', onyx:'badge-onyx'
+};
+
+function showTierConfig(prefix, val) {
+  const box = document.getElementById(prefix+'-config');
+  const title = document.getElementById(prefix+'-config-title');
+  if (val && box) {
+    box.classList.remove('hidden');
+    if (title) title.textContent = 'Configuring: ' + (tierLabels[val] || val);
+  } else if (box) {
+    box.classList.add('hidden');
+  }
+}
+
+function addTierRow(summaryId, tierId) {
+  const tierSel = document.getElementById(tierId);
+  const val = tierSel ? tierSel.value : '';
+  if (!val) return;
+  const summaryEl = document.getElementById(summaryId);
+  if (!summaryEl) return;
+  // Build or get table
+  let tbl = summaryEl.querySelector('table');
+  if (!tbl) {
+    summaryEl.innerHTML = '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#009fe8;margin-bottom:8px">Configured Tiers</div><div class="table-wrap"><table><thead><tr><th>Tier</th><th>Quantum</th><th>Time Window</th><th>Recurrence</th><th>Expiry</th><th></th></tr></thead><tbody></tbody></table></div>';
+    tbl = summaryEl.querySelector('table');
+  }
+  const tbody = tbl.querySelector('tbody');
+  const row = document.createElement('tr');
+  row.innerHTML = '<td><span class="tier-badge '+tierClasses[val]+'">'+tierLabels[val]+'</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td><button class="btn-archive" onclick="this.closest(\'tr\').remove()">REMOVE</button></td>';
+  tbody.appendChild(row);
+  tierSel.value = '';
+  const box = document.getElementById(tierId.replace('-tier','-config'));
+  if (box) box.classList.add('hidden');
+}
+
+function updateFreq(sel) {
+  const daily = document.getElementById('tm-daily-sub');
+  const days = document.getElementById('tm-day-checks');
+  if (sel.value === 'daily') { daily.style.display='flex'; days.style.display='none'; }
+  else if (sel.value === 'weekly' || sel.value === 'specific') { daily.style.display='none'; days.style.display='block'; }
+  else { daily.style.display='none'; days.style.display='none'; }
+}
+
+function switchTab3(el, showId) {
+  el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['it-promo','it-demotion','it-progress'].forEach(id => {
+    document.getElementById(id).style.display = id===showId ? 'block' : 'none';
+  });
+}
+
+function updateProgCondition(sel) {
+  const fields = ['prog-pct-field','prog-milestone-field','prog-streak-field','prog-games-field'];
+  fields.forEach(f => { const el=document.getElementById(f); if(el) el.style.display='none'; });
+  const customPct = document.getElementById('prog-custom-pct');
+  if(customPct) customPct.style.display='none';
+  if(sel.value === 'ticketz-pct') {
+    document.getElementById('prog-pct-field').style.display = 'flex';
+  } else if(sel.value === 'milestone') {
+    document.getElementById('prog-milestone-field').style.display = 'flex';
+  } else if(sel.value === 'streak') {
+    document.getElementById('prog-streak-field').style.display = 'flex';
+  } else if(sel.value === 'games-played') {
+    document.getElementById('prog-games-field').style.display = 'flex';
+  }
+}
+
+function updateDemotionHint(sel) {
+  const hint = document.getElementById('demotion-hint');
+  const pctHint = document.getElementById('demotion-pct-hint');
+  const pctInput = document.getElementById('demotion-pct');
+  if (sel.value === 'atrisk') {
+    hint.innerHTML = '⚠️ <strong>At-Risk mode:</strong> Fires when user\'s Ticketz fall below the specified % of their current tier minimum.';
+    pctHint.textContent = 'e.g. 110% = trigger when user is 10% above the demotion line';
+    pctInput.value = 110;
+  } else {
+    hint.innerHTML = '📉 <strong>Post-Demotion mode:</strong> Fires after demotion has occurred. % refers to the previous tier minimum the user has fallen below.';
+    pctHint.textContent = 'e.g. 95% = trigger when user drops below 95% of their previous tier minimum';
+    pctInput.value = 95;
+  }
+}
+
+function showWheelTier(val) {
+  const area = document.getElementById('sw-prize-area');
+  const label = document.getElementById('sw-tier-label');
+  if (val) { area.style.display='block'; label.textContent = 'Prize table for: ' + (tierLabels[val]||val); }
+  else { area.style.display='none'; }
+}
+
+function showPrizeTier(val) {
+  const area = document.getElementById('pb-prize-area');
+  const label = document.getElementById('pb-tier-label');
+  if (val) { area.style.display='block'; label.textContent = 'Loot table for: ' + (tierLabels[val]||val); }
+  else { area.style.display='none'; }
+}
+
+function addPrizeRow(containerId) {
+  const c = document.getElementById(containerId);
+  const row = document.createElement('div');
+  row.className = 'prob-row';
+  row.innerHTML = '<input type="text" placeholder="Prize label" style="width:160px" /><input type="number" placeholder="Value" style="width:80px" /><select style="width:120px"><option>Ticketz</option><option>Cash ($)</option><option>Bonus Cash ($$)</option><option>Z Points</option><option>Free Entry</option><option>Trophy</option><option>None</option></select><input type="range" min="0" max="100" value="10" oninput="this.nextElementSibling.textContent=this.value+\'%\'" /><div class="prob-pct">10%</div><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>';
+  c.appendChild(row);
+}
+</script>
+</body>
+</html>
